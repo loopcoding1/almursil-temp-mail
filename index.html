@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Almursil — Temporary Email | المرسل</title>
+<meta name="description" content="Almursil is a free temporary email service on almursil.com. Get an instant disposable address, receive verification codes, no signup. Receive-only.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b16; --surface:#0f172a; --surface2:#111c33; --border:#1e293b;
+  --text:#f1f5f9; --muted:#94a3b8; --teal:#14b8a6; --indigo:#6366f1;
+  --danger:#f43f5e; --amber:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6}
+a{color:var(--teal);text-decoration:none}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(7,11,22,.92);backdrop-filter:blur(8px);z-index:10}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.logo span{background:linear-gradient(90deg,var(--teal),var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{color:var(--muted);font-weight:500;font-size:14px;margin-left:6px}
+.nav a{color:var(--muted);margin-left:20px;font-size:14px}
+.nav a:hover{color:var(--text)}
+.hero{text-align:center;padding:52px 0 28px}
+.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.15;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--teal),var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);margin-top:12px;font-size:17px}
+.hero .ar{color:var(--teal);font-size:15px;margin-top:6px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;margin:24px 0}
+.email-box{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.email-display{flex:1;min-width:260px;background:#020617;border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:clamp(15px,2.5vw,19px);word-break:break-all}
+.btn{border:0;border-radius:10px;padding:12px 18px;font-weight:600;cursor:pointer;font-size:15px;font-family:inherit}
+.btn-primary{background:linear-gradient(90deg,var(--teal),var(--indigo));color:#fff}
+.btn-ghost{background:#1e293b;color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:#273449}
+.btn-sm{padding:9px 13px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.row input[type=text]{flex:1;min-width:220px;background:#020617;border:1px solid var(--border);border-radius:10px;color:var(--text);padding:12px 14px;font-size:15px;font-family:inherit}
+.row input[type=text]:focus{outline:2px solid var(--teal)}
+.meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:16px}
+.meta strong{color:var(--text)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);cursor:pointer}
+.toggle input{accent-color:var(--teal);width:18px;height:18px}
+.status{margin-top:14px;padding:12px 14px;border-radius:10px;background:#020617;border:1px solid var(--border);font-size:14px;color:var(--muted)}
+.status.live{color:var(--teal);border-color:#134e4a}
+.otp-hero{display:none;text-align:center;background:linear-gradient(135deg,#0f766e,#3730a3);border-radius:16px;padding:28px 20px;margin:24px 0}
+.otp-hero.show{display:block}
+.otp-hero p{color:#ccfbf1;font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.otp-code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:clamp(40px,9vw,64px);font-weight:700;letter-spacing:.12em;margin:8px 0}
+.inbox-table{width:100%;border-collapse:collapse;font-size:15px}
+.inbox-table td{padding:10px 4px;border-bottom:1px solid var(--border);vertical-align:top}
+.inbox-table td:first-child{color:var(--muted);width:110px;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+pre.snippet{background:#020617;border:1px solid var(--border);border-radius:10px;padding:14px;white-space:pre-wrap;word-break:break-word;font-size:13px;color:#cbd5e1;font-family:ui-monospace,monospace;max-height:320px;overflow:auto}
+.history{list-style:none}
+.history li{background:#020617;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.history code{font-family:'JetBrains Mono',monospace;color:var(--teal);font-size:16px;font-weight:700}
+h2{font-size:24px;letter-spacing:-.02em;margin-bottom:8px}
+h3{font-size:17px;margin-bottom:6px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.step{background:#020617;border:1px solid var(--border);border-radius:12px;padding:18px}
+.step .num{width:32px;height:32px;border-radius:50%;background:linear-gradient(90deg,var(--teal),var(--indigo));display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:10px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.feature{background:#020617;border:1px solid var(--border);border-radius:12px;padding:18px}
+.feature p{color:var(--muted);font-size:14px}
+.warning{background:#1c0a10;border:1px solid #7f1d2d;border-radius:12px;padding:18px;margin:24px 0}
+.warning h3{color:#fda4af}
+.warning p,.warning li{color:#fecdd3;font-size:14px}
+.warning ul{margin-left:18px;margin-top:8px}
+details{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-top:12px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);font-size:14px;margin-top:8px}
+footer{border-top:1px solid var(--border);padding:28px 0 40px;color:var(--muted);font-size:14px;text-align:center}
+footer code{color:var(--teal)}
+@media(max-width:640px){.nav a{display:none}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="logo">Almursil <span>المرسل</span> <small>@almursil.com</small></div>
+    <nav><a href="#how">How it works</a><a href="#features">Features</a><a href="#faq">FAQ</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Temporary email that <em>actually receives.</em></h1>
+    <p>Get an instant disposable address on <strong>almursil.com</strong>. No signup, no password, no inbox to manage.</p>
+    <p class="ar">بريد مؤقت يستقبل رسائلك فوراً — بدون تسجيل</p>
+  </section>
+
+  <section class="card" aria-label="Your temporary email address">
+    <h2>Your temporary address</h2>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:14px">Use it anywhere a verification code is asked for. Mail is received through Cloudflare Email Routing and kept for 2 hours.</p>
+    <div class="email-box">
+      <div class="email-display" id="emailDisplay">generating…</div>
+      <button class="btn btn-primary" id="copyEmailBtn" type="button">Copy</button>
+      <button class="btn btn-ghost" id="refreshBtn" type="button">Refresh inbox</button>
+    </div>
+    <div class="row">
+      <input type="text" id="customName" placeholder="Custom username — e.g. alex2026" aria-label="Custom username" maxlength="64">
+      <button class="btn btn-ghost btn-sm" id="useCustomBtn" type="button">Use this name</button>
+      <button class="btn btn-ghost btn-sm" id="humanBtn" type="button">Human name</button>
+      <button class="btn btn-ghost btn-sm" id="newBtn" type="button">New address</button>
+      <button class="btn btn-ghost btn-sm" id="deleteBtn" type="button">Delete</button>
+    </div>
+    <div class="meta">
+      <span>Expires in: <strong id="countdown">02:00:00</strong></span>
+      <span>Created: <strong id="createdAt">—</strong></span>
+      <label class="toggle"><input type="checkbox" id="autoRefresh" checked> Auto-refresh every 10s</label>
+    </div>
+    <div class="status" id="status" role="status">Waiting for mail…</div>
+  </section>
+
+  <section class="otp-hero" id="otpHero" aria-live="polite">
+    <p>Your verification code</p>
+    <div class="otp-code" id="otpCode">------</div>
+    <button class="btn btn-primary" id="copyCodeBtn" type="button">Copy code</button>
+    <p style="margin-top:10px;text-transform:none;letter-spacing:0;font-weight:400" id="otpMeta"></p>
+  </section>
+
+  <section class="card" aria-label="Inbox">
+    <h2>Inbox — latest message</h2>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:14px">This service shows <strong>only the latest message</strong> for an address — the newest mail replaces the previous one. There is no message list, no attachments, and no sending.</p>
+    <div id="inboxEmpty" style="color:var(--muted)">No message yet for this address. Request a code, then wait — the inbox refreshes automatically.</div>
+    <div id="inboxContent" style="display:none">
+      <table class="inbox-table">
+        <tr><td>From</td><td id="msgFrom">—</td></tr>
+        <tr><td>Subject</td><td id="msgSubject">—</td></tr>
+        <tr><td>Received</td><td id="msgTime">—</td></tr>
+        <tr><td>Code</td><td id="msgCode">—</td></tr>
+      </table>
+      <h3 style="margin-top:16px">Message preview</h3>
+      <pre class="snippet" id="msgSnippet"></pre>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Codes seen on this device">
+    <h2>Codes seen on this device</h2>
+    <p style="color:var(--muted);font-size:14px">Saved only in this browser (localStorage). Clearing it, or using another device, clears this list. The server itself keeps only the latest message per address.</p>
+    <ul class="history" id="historyList"></ul>
+    <button class="btn btn-ghost btn-sm" id="clearHistoryBtn" type="button" style="margin-top:12px">Clear history</button>
+  </section>
+
+  <section class="warning" aria-label="Privacy warning">
+    <h3>⚠ Read this before you use it</h3>
+    <ul>
+      <li><strong>Public inbox:</strong> anyone who knows (or guesses) your address can read its latest message within 2 hours. Never use a temporary address for banking, money, or an account you want to keep.</li>
+      <li><strong>Receive-only:</strong> you cannot send mail from this address, and you cannot reply.</li>
+      <li><strong>Short-lived:</strong> messages expire after 2 hours, and a new message replaces the old one. Copy your code as soon as it arrives.</li>
+    </ul>
+  </section>
+
+  <section id="how" class="card">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Get an address</h3><p style="color:var(--muted);font-size:14px">One is generated for you automatically, or pick your own username.</p></div>
+      <div class="step"><div class="num">2</div><h3>Use it to sign up</h3><p style="color:var(--muted);font-size:14px">Paste the address where a service asks for an email and request its verification code.</p></div>
+      <div class="step"><div class="num">3</div><h3>Copy the code</h3><p style="color:var(--muted);font-size:14px">The code appears here within seconds. Copy it, confirm, and you are done.</p></div>
+    </div>
+  </section>
+
+  <section id="features" class="card">
+    <h2>Features</h2>
+    <div class="features">
+      <div class="feature"><h3>Instant, no signup</h3><p>An address exists the moment the page loads. Nothing to install, nothing to register.</p></div>
+      <div class="feature"><h3>Auto-refresh</h3><p>The inbox checks for new mail every 10 seconds, and you can refresh manually any time.</p></div>
+      <div class="feature"><h3>OTP-first</h3><p>When a 6-digit code arrives it is shown big, with one-click copy.</p></div>
+      <div class="feature"><h3>Custom names</h3><p>Use a random address, a human-style name, or your own username.</p></div>
+      <div class="feature"><h3>Private by design</h3><p>No account, no password stored here, and your code history lives only in your browser.</p></div>
+      <div class="feature"><h3>Mobile friendly</h3><p>Works on phone and desktop, in any modern browser.</p></div>
+    </div>
+  </section>
+
+  <section id="faq" style="margin-bottom:24px">
+    <h2>FAQ</h2>
+    <details><summary>How long does my address last?</summary><p>Your address is shown with a 2-hour countdown from when it was created. That matches how long received mail is kept. Generate a new address any time to reset the clock.</p></details>
+    <details><summary>Why do I only see one message?</summary><p>Receiving is handled by a Cloudflare Worker that stores only the latest message per address — just its sender, subject, the first 6-digit code, and a short preview. That is a deliberate, honest limit of this service: it is built for verification codes, not as a full mailbox.</p></details>
+    <details><summary>Can I send email from this address?</summary><p>No. Almursil is receive-only. You cannot send or reply from a temporary address.</p></details>
+    <details><summary>Can I read attachments?</summary><p>No. Only a text preview (up to 1,500 characters) is stored, so attachments are not available.</p></details>
+    <details><summary>Is my inbox private?</summary><p>No — treat it as public. Anyone who knows your address can check its latest message. Do not use it for sensitive accounts.</p></details>
+    <details><summary>What if no mail arrives?</summary><p>Check the address is spelled exactly right, ask the sender to resend the code, and wait a minute — some senders are slow. If nothing arrives after a few tries, generate a fresh address and try again.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Almursil — المرسل</strong> · Temporary email on <code>@almursil.com</code></p>
+    <p>Receive-only · Messages kept 2 hours · Latest message only · No signup</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var WORKER = 'https://almursil-inbox.elkhabazzakaria1.workers.dev/api/messages';
+  var DOMAIN = 'almursil.com';
+  var TTL_MS = 2 * 60 * 60 * 1000;
+  var LS_ADDR = 'almursil_address';
+  var LS_CREATED = 'almursil_createdAt';
+  var LS_HISTORY = 'almursil_codes_seen';
+
+  var FIRST = ['Alex','Aaron','Adam','Adrian','Alan','Albert','Andrew','Anna','Amelia','Arthur','Benjamin','Brian','Caleb','Cameron','Charlotte','Chloe','Claire','Daniel','David','Elena','Ella','Emily','Emma','Eric','Ethan','Felix','Gabriel','Grace','Hannah','Harper','Henry','Hunter','Isaac','Jack','James','Jason','Julia','Kevin','Kyle','Laura','Leo','Liam','Lily','Logan','Lucas','Lucy','Marcus','Mason','Matthew','Maya','Mia','Michael','Nathan','Natalie','Noah','Oliver','Olivia','Owen','Patrick','Paul','Ryan','Samuel','Sarah','Sean','Sebastian','Sofia','Sophia','Thomas','Tyler','Victor','Victoria','William','Zoe'];
+  var LAST = ['Adams','Allen','Anderson','Bailey','Baker','Bell','Brooks','Brown','Campbell','Carter','Clark','Cole','Collins','Cook','Cooper','Davis','Edwards','Evans','Fisher','Ford','Foster','Gibson','Gordon','Graham','Gray','Green','Hall','Hamilton','Harper','Harris','Hayes','Hill','Holmes','Howard','Hudson','Hughes','Hunter','Jackson','James','Johnson','Jones','Kelly','King','Knight','Lawrence','Lee','Lewis','Long','Martin','Mason','Miller','Mitchell','Moore','Morgan','Morris','Murphy','Nelson','Parker','Payne','Pearson','Perry','Phillips','Powell','Price','Reid','Reynolds','Richards','Roberts','Robinson','Rogers','Ross','Russell','Scott','Shaw','Simpson','Smith','Stevens','Stewart','Stone','Taylor','Thomas','Thompson','Turner','Walker','Wallace','Ward','Watson','Webb','Wells','White','Williams','Wilson','Wood','Wright','Young'];
+
+  var emailDisplay = document.getElementById('emailDisplay');
+  var statusEl = document.getElementById('status');
+  var countdownEl = document.getElementById('countdown');
+  var createdEl = document.getElementById('createdAt');
+  var otpHero = document.getElementById('otpHero');
+  var otpCodeEl = document.getElementById('otpCode');
+  var otpMetaEl = document.getElementById('otpMeta');
+  var inboxEmpty = document.getElementById('inboxEmpty');
+  var inboxContent = document.getElementById('inboxContent');
+  var historyList = document.getElementById('historyList');
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function randBase36(n){ var s=''; var chars='abcdefghijklmnopqrstuvwxyz0123456789'; for(var i=0;i<n;i++){ s+=chars[Math.floor(Math.random()*chars.length)]; } return s; }
+  function generateMuse(){ return 'muse' + (100+Math.floor(Math.random()*900)) + randBase36(12) + '@' + DOMAIN; }
+  function generateHuman(){
+    var fn = pick(FIRST).toLowerCase();
+    var ln = pick(LAST).toLowerCase();
+    var yy = String(78+Math.floor(Math.random()*29)).slice(-2);
+    return fn + '.' + ln + yy + '@' + DOMAIN;
+  }
+  function cleanUsername(v){
+    return (v||'').trim().toLowerCase().replace(/[^a-z0-9._-]/g,'').replace(/^\.+|\.+$/g,'').slice(0,64);
+  }
+  function loadHistory(){
+    try { return JSON.parse(localStorage.getItem(LS_HISTORY) || '[]'); } catch(e){ return []; }
+  }
+  function saveHistory(list){
+    try { localStorage.setItem(LS_HISTORY, JSON.stringify(list.slice(0,20))); } catch(e){}
+  }
+  function renderHistory(){
+    var list = loadHistory();
+    historyList.innerHTML = '';
+    if(!list.length){
+      var li = document.createElement('li');
+      li.textContent = 'No codes seen yet on this device.';
+      historyList.appendChild(li);
+      return;
+    }
+    list.forEach(function(item){
+      var li = document.createElement('li');
+      var left = document.createElement('span');
+      left.textContent = item.address + ' · ' + (item.subject || '') + ' · ' + new Date(item.time).toLocaleString();
+      var code = document.createElement('code');
+      code.textContent = item.code;
+      li.appendChild(left); li.appendChild(code);
+      historyList.appendChild(li);
+    });
+  }
+  function recordCode(data){
+    var list = loadHistory();
+    if(list.some(function(x){ return x.code===data.code && x.address===data.to; })) return;
+    list.unshift({address:data.to, code:data.code, from:data.from, subject:data.subject, time:data.timestamp || new Date().toISOString()});
+    saveHistory(list);
+    renderHistory();
+  }
+  function setStatus(text, live){
+    statusEl.textContent = text;
+    statusEl.classList.toggle('live', !!live);
+  }
+  function currentAddress(){ return localStorage.getItem(LS_ADDR) || ''; }
+  function setAddress(email){
+    email = (email||'').trim().toLowerCase();
+    if(!email || email.indexOf('@'+DOMAIN)===-1) return;
+    localStorage.setItem(LS_ADDR, email);
+    localStorage.setItem(LS_CREATED, String(Date.now()));
+    emailDisplay.textContent = email;
+    createdEl.textContent = new Date().toLocaleString();
+    otpHero.classList.remove('show');
+    inboxEmpty.style.display = '';
+    inboxContent.style.display = 'none';
+    setStatus('Waiting for mail…');
+    checkInbox();
+  }
+  function updateCountdown(){
+    var created = parseInt(localStorage.getItem(LS_CREATED) || '0', 10);
+    if(!created){ countdownEl.textContent = '--:--:--'; return; }
+    var left = TTL_MS - (Date.now() - created);
+    if(left <= 0){
+      countdownEl.textContent = '00:00:00';
+      setStatus('This address has expired (2 hours). Generate a new address to continue.');
+      return;
+    }
+    var s = Math.floor(left/1000);
+    var h = String(Math.floor(s/3600)).padStart(2,'0');
+    var m = String(Math.floor((s%3600)/60)).padStart(2,'0');
+    var sec = String(s%60).padStart(2,'0');
+    countdownEl.textContent = h+':'+m+':'+sec;
+  }
+  function checkInbox(){
+    var email = currentAddress();
+    if(!email) return;
+    fetch(WORKER + '?email=' + encodeURIComponent(email))
+      .then(function(res){
+        if(!res.ok) throw new Error('Worker returned ' + res.status);
+        return res.json();
+      })
+      .then(function(data){
+        if(data && data.found){
+          otpCodeEl.textContent = data.code || '------';
+          otpMetaEl.textContent = (data.from || '') + ' · ' + (data.subject || '');
+          otpHero.classList.add('show');
+          document.getElementById('msgFrom').textContent = data.from || '—';
+          document.getElementById('msgSubject').textContent = data.subject || '—';
+          document.getElementById('msgTime').textContent = data.timestamp ? new Date(data.timestamp).toLocaleString() : '—';
+          document.getElementById('msgCode').textContent = data.code || 'No 6-digit code in this message.';
+          document.getElementById('msgSnippet').textContent = data.snippet || '(No preview available.)';
+          inboxEmpty.style.display = 'none';
+          inboxContent.style.display = '';
+          setStatus('Message received — code ' + (data.code || 'not found') + '.', true);
+          if(data.code) recordCode(data);
+        } else {
+          setStatus('Waiting for mail… No message yet for this address.');
+        }
+      })
+      .catch(function(){
+        setStatus('Could not reach inbox — retrying… Check your connection and press Refresh.');
+      });
+  }
+  function copyText(text, btn, doneLabel){
+    var done = function(){ var old = btn.textContent; btn.textContent = doneLabel; setTimeout(function(){ btn.textContent = old; }, 1500); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  document.getElementById('copyEmailBtn').addEventListener('click', function(){
+    copyText(currentAddress(), this, 'Copied ✓');
+  });
+  document.getElementById('copyCodeBtn').addEventListener('click', function(){
+    copyText(otpCodeEl.textContent, this, 'Copied ✓');
+  });
+  document.getElementById('refreshBtn').addEventListener('click', function(){ checkInbox(); });
+  document.getElementById('newBtn').addEventListener('click', function(){ setAddress(generateMuse()); });
+  document.getElementById('humanBtn').addEventListener('click', function(){ setAddress(generateHuman()); });
+  document.getElementById('deleteBtn').addEventListener('click', function(){
+    try { localStorage.removeItem(LS_ADDR); localStorage.removeItem(LS_CREATED); } catch(e){}
+    setAddress(generateMuse());
+  });
+  document.getElementById('useCustomBtn').addEventListener('click', function(){
+    var name = cleanUsername(document.getElementById('customName').value);
+    if(!name){ setStatus('Type a username first — letters, numbers, dots, dashes and underscores only.'); return; }
+    setAddress(name + '@' + DOMAIN);
+  });
+  document.getElementById('clearHistoryBtn').addEventListener('click', function(){
+    saveHistory([]); renderHistory();
+  });
+
+  // Init: restore saved address if still within 2h, otherwise generate a fresh one.
+  (function init(){
+    var saved = currentAddress();
+    var created = parseInt(localStorage.getItem(LS_CREATED) || '0', 10);
+    if(saved && created && (Date.now() - created) < TTL_MS){
+      emailDisplay.textContent = saved;
+      createdEl.textContent = new Date(created).toLocaleString();
+    } else {
+      setAddress(generateMuse());
+      return;
+    }
+    renderHistory();
+    updateCountdown();
+    checkInbox();
+  })();
+
+  renderHistory();
+  setInterval(updateCountdown, 1000);
+  setInterval(function(){
+    if(document.getElementById('autoRefresh').checked) checkInbox();
+  }, 10000);
+})();
+</script>
+</body>
+</html>
